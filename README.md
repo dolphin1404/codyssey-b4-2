@@ -10,7 +10,35 @@ Codyssey 미션 B4-2. 실행 중인 `agent-leak-app`의 메모리 보호 종료,
 | [동료평가 답변](reports/evaluation.md) | 20개 문항의 코드 위치, 설명 예시와 운영 개선안 |
 | [스케줄링 보너스](reports/scheduling.md) | 실제 작업 로그에서 관측한 Round Robin·FCFS 패턴 |
 
-## 재현 방법
+## Mac에서 OrbStack으로 바로 실행
+
+OrbStack을 켜고 macOS 터미널에서 아래 명령을 실행한다. 기존 폴더를 그대로 두고 새 폴더에 최신 `main`을 받는다. ZIP으로 받으려면 최신 ZIP을 풀고 새 폴더에서 `bash demo.sh`를 실행한다. [최신 저장소 ZIP](https://github.com/dolphin1404/codyssey-b4-2/archive/refs/heads/main.zip)
+
+```bash
+git clone https://github.com/dolphin1404/codyssey-b4-2.git codyssey-b4-2-demo
+cd codyssey-b4-2-demo
+bash demo.sh
+```
+
+이미 `git clone`으로 받은 `main` 폴더에서는 `git pull --ff-only`로 갱신하고 `bash demo.sh`를 실행한다.
+
+기본 실행은 `oom-before`다. 터미널에 앱 로그가 표시된다. 먼저 `Agent READY`로 시작을 확인한 다음 `MemoryGuard` 메시지에서 메모리 한도 초과와 자체 종료를 확인한다. 실행 로그와 종료 결과는 `evidence/demo/` 아래에 저장된다.
+
+스크립트는 다운로드한 미션 실행 파일이나 ZIP을 먼저 찾는다. 파일이 없으면 아래에 링크된 공개 미션 ZIP을 다운로드한다. OrbStack 엔진의 아키텍처에 맞는 Linux 실행 파일을 골라 SHA-256을 확인한다. 시연 전에 파일과 이미지만 받아두려면 `bash demo.sh prepare`를 실행한다.
+
+```bash
+bash demo.sh oom-after
+bash demo.sh cpu-before
+bash demo.sh cpu-after
+bash demo.sh deadlock-before
+bash demo.sh deadlock-after
+```
+
+macOS에서 `orbstack` 컨텍스트가 등록돼 있으면 스크립트가 우선 사용한다. Docker 연결 오류가 나면 OrbStack이 켜져 있는지 확인하고 `docker context ls`로 컨텍스트를 확인한다. 터미널의 기본 컨텍스트도 OrbStack으로 바꾸려면 `docker context use orbstack`을 실행한다.
+
+평가에 제출한 PID·RSS·CPU·스레드 관제 데이터는 아래 Linux 방식으로 수집했다. Mac에서는 위 명령으로 앱의 재현 로그를 보여주고, 실제 관제 수치는 [제출 증거](evidence/submitted/)에서 열 수 있다.
+
+## Linux에서 평가 증거 재현
 
 Linux x86-64 (UID 1000 일반 사용자), Python 3.10 이상, Bash, procps의 `ps`와 `top`, Docker가 필요하다. Docker 데몬과 실행기에서 같은 호스트 PID를 볼 수 있어야 한다. 미션 ZIP의 Linux x86 파일을 `vendor/`에 두고 실행 권한을 부여한다. 앱은 네트워크와 외부 공개 포트 없이 컨테이너 내부의 15034 포트를 바인딩한다.
 
