@@ -1,52 +1,49 @@
 # Linux 프로세스 장애 분석
 
-제공된 `agent-app-leak` 바이너리의 OOM, CPU Watchdog, Deadlock을 관찰하는 실습.
-보너스인 스케줄링 알고리즘 추론은 포함하지 않는다.
+Codyssey 미션 B4-2. 실행 중인 `agent-leak-app`의 메모리 보호 종료, CPU Watchdog 종료, 스레드 교착을 Linux 관제 데이터와 앱 로그로 추적한다.
 
-**현재 상태:** 도구와 비교 계획은 준비됐지만 실제 바이너리 실행/장애 분석은 미완료다.
-2026-09-22 로드맵 명세를 읽었으며 첨부 `agent-app-leak.zip` 링크를 클릭해도
-다운로드가 시작되지 않았다. 바이너리를 직접 만들거나 예시 로그를 실제 증거로 사용하지 않았다.
-`reports/`는 수집 전 계획이다. 실제 결과를 채우기 전에는 완료 보고서로 제출하지 않는다.
+| 평가에서 먼저 열 화면 | 확인할 내용 |
+| --- | --- |
+| [OOM](reports/oom.md) | RSS 증가, MemoryGuard, `MEMORY_LIMIT` 변경 전후 생존 시간 |
+| [CPU](reports/cpu.md) | 앱 내부 부하와 Linux CPU 실측, Watchdog 종료 여부 |
+| [Deadlock](reports/deadlock.md) | 살아 있는 PID, 로그 정체, 두 워커의 락 보유·대기 관계 |
+| [동료평가 답변](reports/evaluation.md) | 20개 문항의 코드 위치, 설명 예시와 운영 개선안 |
+| [스케줄링 보너스](reports/scheduling.md) | 실제 작업 로그에서 관측한 Round Robin·FCFS 패턴 |
 
-## 환경
+## 재현 방법
 
-Linux x86_64, Python 3.10 이상, Bash, ps, Docker가 필요하다.
-명세의 zip을 받아 x86 실행 파일을 `vendor/`에 두고 실행 권한을 부여한다.
-바이너리는 디컴파일하지 않는다. 배포 권한이 확인되지 않은 원본 파일은 커밋하지 않는다.
+Linux x86-64 (UID 1000 일반 사용자), Python 3.10 이상, Bash, procps의 `ps`와 `top`, Docker가 필요하다. Docker 데몬과 실행기에서 같은 호스트 PID를 볼 수 있어야 한다. 미션 ZIP의 Linux x86 파일을 `vendor/`에 두고 실행 권한을 부여한다. 앱은 네트워크와 외부 공개 포트 없이 컨테이너 내부의 15034 포트를 바인딩한다.
 
 ```bash
 docker pull python:3.11-slim
-chmod +x vendor/agent-app-leak-x86
-python3 run_case.py oom-before --binary vendor/agent-app-leak-x86 --seconds 180
-python3 run_case.py oom-after --binary vendor/agent-app-leak-x86 --seconds 180
-python3 run_case.py cpu-before --binary vendor/agent-app-leak-x86 --seconds 180
-python3 run_case.py cpu-after --binary vendor/agent-app-leak-x86 --seconds 180
-python3 run_case.py deadlock-before --binary vendor/agent-app-leak-x86 --seconds 180
-python3 run_case.py deadlock-after --binary vendor/agent-app-leak-x86 --seconds 180
-python3 summarize.py evidence/RUN/monitor.csv
+chmod +x vendor/agent-leak-app-x86
+for case in oom-before oom-after cpu-before cpu-after deadlock-before deadlock-after; do
+    python3 run_case.py "$case" --binary vendor/agent-leak-app-x86 --seconds 60
+done
+python3 summarize.py evidence/<실행-폴더>/monitor.csv
 ```
 
-실제 첨부 파일명이 다르면 `--binary` 경로를 바꾼다. 기동 로그에서 라이브러리 부족 등
-실행 환경 오류가 나오면 장애 실험과 구분하여 환경부터 해결한다.
-기본 관측 시간에 증상이 나타나지 않으면 동일 설정으로 시간을 늘려 비교한다.
-관측 전에 포트 15034를 컨테이너 내부에서 바인딩할 수 있다. 외부 포트는 노출하지 않는다.
+각 쌍에서 바이너리, 관측 시간, Docker 자원 제한과 다른 환경변수를 고정한다. OOM에서 `MEMORY_LIMIT` 128 → 256, CPU에서 `CPU_MAX_OCCUPY` 90 → 50, Deadlock에서 `MULTI_THREAD_ENABLE` `true` → `false`를 각각 비교한다. 실행기의 [`CASES`](run_case.py)에서 전체 조합을 확인할 수 있다.
 
-컨테이너는 일반 사용자(UID 1000), 읽기 전용 루트, 네트워크 없음, CPU 1개,
-메모리 768MiB, PID 128개 제한을 사용한다. 제공 앱은 지정한 runtime 폴더만 쓸 수 있다.
-명세가 요구하는 환경변수, 디렉터리, 고정 실습 키 문자열은 실행별로 준비한다.
-runtime 폴더는 호스트 사용자 소유이므로 이 스크립트는 UID 1000 사용자를 전제로 한다.
-이미지 및 바이너리 아키텍처도 호스트와 일치해야 한다.
+이미지는 CPU 1개, 메모리 768MiB, PID 128개로 제한한다. 루트 파일시스템은 읽기 전용이고 앱 데이터는 실행별 `runtime/`에 쓴다. 번들 라이브러리의 실행 매핑에 필요한 `/tmp`만 크기가 제한된 실행 가능 tmpfs로 지정한다. 이미지 준비, 권한, 라이브러리 오류가 발생하면 앱의 시작 여부부터 확인한다.
 
-## 결과물
+실행에 사용한 x86 파일의 SHA-256은 `7e0a19cfa80ece6b547a5008273661f0d4d71e526e96b51e0d0f341dd1bb3e40`이다. 공식 첨부 대신 동일 미션의 공개 ZIP 사본에서 추출했고, 독립 저장소가 공개한 x86 해시와 일치함을 확인했다. 바이너리는 `vendor/`에 보관한다. [ZIP 사본](https://github.com/MetaStudy999/codyssey-ai-team-tools-linux-diagnostics/blob/c63ffecefe53de57eb2a83cba88792a1f3d97110/agent-app-leak.zip) · [공개 SHA-256](https://github.com/maebsy/linux-incident-analysis/blob/43cf89d9cf27331c495b616e3b58a1a9575e2f0e/bin/SHA256SUMS)
 
-`evidence/<UTC시각>-<case>-<식별자>/` 아래에 원본 관제 CSV, 스레드 로그,
-stdout/stderr, 설정 및 종료 상태가 저장된다. 실험 후 해당 컨테이너만 삭제하며
-수집 파일은 유지한다. 관측 시간 제한으로 종료한 경우를 자연 장애 종료와 구분한다.
-실제 로그를 검토해 개인정보/민감 경로를 정리한 후 증거로 커밋한다.
+## 관제 도구와 출력
 
-- [OOM 리포트](reports/oom.md)
-- [CPU 리포트](reports/cpu.md)
-- [Deadlock 리포트](reports/deadlock.md)
+```bash
+bash monitor.sh PID 1 > monitor.csv
+ps -L -p PID -o pid,tid,pcpu,pmem,rss,stat,wchan:30,comm
+top -b -H -d 1 -n 3 -p PID
+```
 
-각 보고서는 현상 → 증거 → 원인 → 조치 및 Before/After 순서다.
-필수 증거를 확보하면 GitHub Issue 본문으로도 사용할 수 있다.
+실습은 1초 주기로 수집한다. CSV에는 UTC 시각, PID, `ps`의 수명 평균 CPU, 메모리 비율, RSS(KiB), 스레드 수, 프로세스 상태, 프로세스 경과 시간(초), OS 구간 CPU(%)가 기록된다. 구간 CPU는 인접한 두 표본 사이 `/proc/<pid>/stat`의 사용자·커널 CPU 틱 증가분을 실제 경과 시간으로 나눈 값이다. 1코어가 100%이며 첫 표본의 구간 CPU는 비어 있다. `top`의 `-b`는 파일에 쓰기 좋은 배치 모드, `-H`는 스레드 표시, `-d 1`은 1초 간격, `-n 3`은 3회 출력, `-p`는 대상 PID 지정이다. `top`에서 두 번째 화면부터 구간을 비교한다.
+
+## 증거 읽는 순서
+
+1. `settings.json`에서 설정, 바이너리 해시, 시작 PID, 관제 대상 PID와 종료 상태를 확인한다.
+2. `monitor.csv`에서 같은 PID의 RSS와 CPU를 시간순으로 읽는다. `processes.log`와 `threads.log`에서 시작 프로세스와 작업 프로세스, PID·TID, STAT·WCHAN을 대조한다.
+3. `stdout.log`·`stderr.log`에서 UTC 시각과 핵심 문구를 맞춘다. CPU의 앱 내부 부하와 Linux 실측은 각각의 값을 읽는다.
+4. `observation_end`와 `state_before_stop`으로 자체 종료와 관측 종료 시점의 생존을 구분한다. `time_limit`에서 살아 있던 경우 관측 시간은 생존 시간의 하한이다.
+
+`evidence/<실행-폴더>/`에는 실행 결과와 런타임 디렉터리가 생긴다. 제출에 사용한 증거는 [evidence/submitted](evidence/submitted/)에 보관한다. `*-signal` 폴더는 종료 신호를 확인한 별도 실행이다. 바이너리·키 파일·런타임 작업 데이터는 Git에서 제외한다. 핵심 UTC·PID·로그 발췌는 세 Markdown 보고서에서도 바로 볼 수 있다.

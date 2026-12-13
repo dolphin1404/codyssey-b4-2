@@ -1,6 +1,8 @@
 __pycache__/
 *.py[cod]
 vendor/
-evidence/
+evidence/*
+!evidence/submitted/
+evidence/submitted/*/runtime/
 *.key
 .env

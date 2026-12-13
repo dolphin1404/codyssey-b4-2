@@ -1,0 +1,42 @@
+2026-12-13T07:00:28.010481755Z >>> Starting Agent Boot Sequence...
+2026-12-13T07:00:28.010515245Z [1/6] Checking User Account               [OK]
+2026-12-13T07:00:28.010518640Z    ... Running as service user '1000' (uid=1000)
+2026-12-13T07:00:28.010521173Z [2/6] Verifying Environment Variables     [OK]
+2026-12-13T07:00:28.010523226Z    ... All required Envs correct
+2026-12-13T07:00:28.010525350Z [3/6] Checking Required Files             [OK]
+2026-12-13T07:00:28.010527282Z    ... Verified 'secret.key' with correct key string.
+2026-12-13T07:00:28.010529536Z [4/6] Checking Port Availability          [OK]
+2026-12-13T07:00:28.010531348Z    ... Port 15034 is available.
+2026-12-13T07:00:28.010533311Z [5/6] Verifying Log Permission            [OK]
+2026-12-13T07:00:28.010535334Z    ... Log directory is writable: /work/logs
+2026-12-13T07:00:28.010537117Z [6/6] Verifying Mission Environment       [OK]
+2026-12-13T07:00:28.010539150Z    ... MEMORY_LIMIT=256MB, CPU_MAX_OCCUPY=50%, MULTI_THREAD_ENABLE=False
+2026-12-13T07:00:28.010541153Z ------------------------------------------------------------
+2026-12-13T07:00:28.010542845Z All Boot Checks Passed!
+2026-12-13T07:00:28.010544468Z Agent READY
+2026-12-13T07:00:28.010545900Z 2026-12-13 07:00:28,009 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-13T07:00:28.010547593Z 2026-12-13 07:00:28,009 [INFO] Agent listening at port 15034
+2026-12-13T07:00:30.152201716Z 
+2026-12-13T07:00:30.153649080Z ==================================================
+2026-12-13T07:00:30.153655549Z  [ Agent Initiate ] Resource Check 
+2026-12-13T07:00:30.153657552Z ==================================================
+2026-12-13T07:00:30.153659355Z  [ MEMORY ] Limit: 256MB 		[ WARNING: Recommend Over 256MB ]
+2026-12-13T07:00:30.153665875Z  [ CPU    ] Limit: 50%  		[ OK ]
+2026-12-13T07:00:30.153667607Z  [ THREAD ] Concurrency: False 		[ OK ]
+2026-12-13T07:00:30.153669140Z --------------------------------------------------
+2026-12-13T07:00:30.153670602Z  >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+2026-12-13T07:00:30.153672164Z ==================================================
+2026-12-13T07:00:30.153673536Z 
+2026-12-13T07:00:30.153675168Z 2026-12-13 07:00:30,148 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-13T07:00:33.307473115Z 2026-12-13 07:00:33,302 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-13T07:00:36.442633315Z 2026-12-13 07:00:36,441 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-13T07:00:39.911086304Z 2026-12-13 07:00:39,910 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-13T07:00:43.007867323Z 2026-12-13 07:00:43,000 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-13T07:00:46.276675162Z 2026-12-13 07:00:46,275 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-13T07:00:49.411844209Z 2026-12-13 07:00:49,408 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-13T07:00:52.522249094Z 2026-12-13 07:00:52,521 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-13T07:00:55.572865458Z 2026-12-13 07:00:55,571 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-13T07:00:58.681536153Z 2026-12-13 07:00:58,673 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-13T07:01:01.756496276Z 2026-12-13 07:01:01,751 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-13T07:01:01.757298239Z 2026-12-13 07:01:01,756 [CRITICAL] [MemoryGuard] Memory limit exceeded (275MB >= 256MB) / (Recommend Over 256MB)
+2026-12-13T07:01:01.757305549Z 2026-12-13 07:01:01,756 [CRITICAL] [MemoryGuard] Self-terminating process 8 to prevent system instability.

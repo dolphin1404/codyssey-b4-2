@@ -1,0 +1,42 @@
+2026-12-13T07:00:06.217324517Z >>> Starting Agent Boot Sequence...
+2026-12-13T07:00:06.220544478Z [1/6] Checking User Account               [OK]
+2026-12-13T07:00:06.220910640Z    ... Running as service user '1000' (uid=1000)
+2026-12-13T07:00:06.220914616Z [2/6] Verifying Environment Variables     [OK]
+2026-12-13T07:00:06.220917059Z    ... All required Envs correct
+2026-12-13T07:00:06.220919133Z [3/6] Checking Required Files             [OK]
+2026-12-13T07:00:06.220921406Z    ... Verified 'secret.key' with correct key string.
+2026-12-13T07:00:06.220923158Z [4/6] Checking Port Availability          [OK]
+2026-12-13T07:00:06.220925041Z    ... Port 15034 is available.
+2026-12-13T07:00:06.220927285Z [5/6] Verifying Log Permission            [OK]
+2026-12-13T07:00:06.220929288Z    ... Log directory is writable: /work/logs
+2026-12-13T07:00:06.220930780Z [6/6] Verifying Mission Environment       [OK]
+2026-12-13T07:00:06.220932392Z    ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=50%, MULTI_THREAD_ENABLE=True
+2026-12-13T07:00:06.220934275Z ------------------------------------------------------------
+2026-12-13T07:00:06.220936138Z All Boot Checks Passed!
+2026-12-13T07:00:06.220937810Z Agent READY
+2026-12-13T07:00:06.222028864Z 2026-12-13 07:00:06,216 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-13T07:00:06.225661004Z 2026-12-13 07:00:06,223 [INFO] Agent listening at port 15034
+2026-12-13T07:00:08.235038190Z 
+2026-12-13T07:00:08.235062215Z ==================================================
+2026-12-13T07:00:08.235064519Z  [ Agent Initiate ] Resource Check 
+2026-12-13T07:00:08.235066272Z ==================================================
+2026-12-13T07:00:08.235067984Z  [ MEMORY ] Limit: 512MB 		[ OK ]
+2026-12-13T07:00:08.235070308Z  [ CPU    ] Limit: 50%  		[ OK ]
+2026-12-13T07:00:08.235072110Z  [ THREAD ] Concurrency: True 		[ WARNING ]
+2026-12-13T07:00:08.235074143Z --------------------------------------------------
+2026-12-13T07:00:08.235076016Z  >>> SYSTEM WARNING: POTENTIAL DEADLOCK IN CONCURRENT MODE.
+2026-12-13T07:00:08.235078269Z ==================================================
+2026-12-13T07:00:08.235080693Z 
+2026-12-13T07:00:08.235082356Z 2026-12-13 07:00:08,234 [WARNING] [AgentWorker] Initializing concurrent transaction processors...
+2026-12-13T07:00:08.235085230Z 2026-12-13 07:00:08,234 [WARNING] [System] CAUTION: Strict resource locking is enabled.
+2026-12-13T07:00:13.268504460Z 2026-12-13 07:00:13,262 [INFO] [Worker-Thread-1] Process Started. Attempting to lock [Shared_Memory_A]...
+2026-12-13T07:00:13.268531820Z 2026-12-13 07:00:13,265 [INFO] [AgentWorker][Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)
+2026-12-13T07:00:13.268534444Z 2026-12-13 07:00:13,265 [INFO] [AgentWorker][Worker-Thread-1] Processing critical data in Memory A...
+2026-12-13T07:00:13.283654045Z 2026-12-13 07:00:13,274 [INFO] [AgentWorker][Worker-Thread-2] Process Started. Attempting to lock [Socket_Pool_B]...
+2026-12-13T07:00:13.284454447Z 2026-12-13 07:00:13,274 [INFO] [AgentWorker] Waiting for worker threads to complete transactions...
+2026-12-13T07:00:13.284663794Z 2026-12-13 07:00:13,283 [INFO] [AgentWorker][Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)
+2026-12-13T07:00:13.284938045Z 2026-12-13 07:00:13,284 [INFO] [AgentWorker][Worker-Thread-2] Establishing network connections in Pool B...
+2026-12-13T07:00:15.277109946Z 2026-12-13 07:00:15,275 [INFO] [AgentWorker][Worker-Thread-1] Need resource [Socket_Pool_B] to finish job.
+2026-12-13T07:00:15.277136846Z 2026-12-13 07:00:15,276 [INFO] [AgentWorker][Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)
+2026-12-13T07:00:15.295751225Z 2026-12-13 07:00:15,295 [INFO] [AgentWorker][Worker-Thread-2] Need resource [Shared_Memory_A] to write logs.
+2026-12-13T07:00:15.295778275Z 2026-12-13 07:00:15,295 [INFO] [AgentWorker][Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)

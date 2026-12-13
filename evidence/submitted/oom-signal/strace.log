@@ -1,0 +1,5 @@
+/trace/strace: Process 11 attached
+[pid    11] 1797145371.973536 kill(11, SIGKILL) = ?
+[pid    11] 1797145371.987312 +++ killed by SIGKILL +++
+1797145372.100772 tgkill(10, 10, SIGKILL) = ?
+1797145372.106230 +++ killed by SIGKILL +++

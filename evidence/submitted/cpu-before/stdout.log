@@ -1,0 +1,42 @@
+2026-12-13T07:00:05.992851964Z >>> Starting Agent Boot Sequence...
+2026-12-13T07:00:05.992887987Z [1/6] Checking User Account               [OK]
+2026-12-13T07:00:05.992890581Z    ... Running as service user '1000' (uid=1000)
+2026-12-13T07:00:05.992892353Z [2/6] Verifying Environment Variables     [OK]
+2026-12-13T07:00:05.992893825Z    ... All required Envs correct
+2026-12-13T07:00:05.992895378Z [3/6] Checking Required Files             [OK]
+2026-12-13T07:00:05.992896890Z    ... Verified 'secret.key' with correct key string.
+2026-12-13T07:00:05.992898552Z [4/6] Checking Port Availability          [OK]
+2026-12-13T07:00:05.992899955Z    ... Port 15034 is available.
+2026-12-13T07:00:05.992901307Z [5/6] Verifying Log Permission            [OK]
+2026-12-13T07:00:05.992902759Z    ... Log directory is writable: /work/logs
+2026-12-13T07:00:05.992904311Z [6/6] Verifying Mission Environment       [OK]
+2026-12-13T07:00:05.992905723Z    ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=90%, MULTI_THREAD_ENABLE=False
+2026-12-13T07:00:05.992907245Z ------------------------------------------------------------
+2026-12-13T07:00:05.992908607Z All Boot Checks Passed!
+2026-12-13T07:00:05.992909909Z Agent READY
+2026-12-13T07:00:05.992911371Z 2026-12-13 07:00:05,988 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-13T07:00:05.992912934Z 2026-12-13 07:00:05,990 [INFO] Agent listening at port 15034
+2026-12-13T07:00:08.001689989Z 
+2026-12-13T07:00:08.001729307Z ==================================================
+2026-12-13T07:00:08.001732092Z  [ Agent Initiate ] Resource Check 
+2026-12-13T07:00:08.001734045Z ==================================================
+2026-12-13T07:00:08.001736088Z  [ MEMORY ] Limit: 512MB 		[ OK ]
+2026-12-13T07:00:08.001739172Z  [ CPU    ] Limit: 90%  		[ WARNING: Recommend Under 50% ]
+2026-12-13T07:00:08.001741646Z  [ THREAD ] Concurrency: False 		[ OK ]
+2026-12-13T07:00:08.001743278Z --------------------------------------------------
+2026-12-13T07:00:08.001745802Z  >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+2026-12-13T07:00:08.001747725Z ==================================================
+2026-12-13T07:00:08.001749417Z 
+2026-12-13T07:00:08.001751080Z 2026-12-13 07:00:08,000 [INFO] [CpuWorker] Started. Maximum CPU Limit: 90%
+2026-12-13T07:00:08.001752863Z 2026-12-13 07:00:08,001 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-13T07:00:11.120390744Z 2026-12-13 07:00:11,119 [INFO] [CpuWorker] Current Load: 9.80%
+2026-12-13T07:00:14.240271339Z 2026-12-13 07:00:14,237 [INFO] [CpuWorker] Current Load: 16.06%
+2026-12-13T07:00:17.357139041Z 2026-12-13 07:00:17,355 [INFO] [CpuWorker] Current Load: 23.30%
+2026-12-13T07:00:20.530479945Z 2026-12-13 07:00:20,522 [INFO] [CpuWorker] Current Load: 24.41%
+2026-12-13T07:00:23.660508424Z 2026-12-13 07:00:23,644 [INFO] [CpuWorker] Current Load: 26.06%
+2026-12-13T07:00:26.777070564Z 2026-12-13 07:00:26,771 [INFO] [CpuWorker] Current Load: 33.45%
+2026-12-13T07:00:29.892313581Z 2026-12-13 07:00:29,887 [INFO] [CpuWorker] Current Load: 37.38%
+2026-12-13T07:00:33.004945549Z 2026-12-13 07:00:33,002 [INFO] [CpuWorker] Current Load: 42.36%
+2026-12-13T07:00:36.127025814Z 2026-12-13 07:00:36,119 [INFO] [CpuWorker] Current Load: 44.86%
+2026-12-13T07:00:39.262541367Z 2026-12-13 07:00:39,236 [INFO] [CpuWorker] Current Load: 50.94%
+2026-12-13T07:00:39.406660589Z 2026-12-13 07:00:39,389 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.94%).

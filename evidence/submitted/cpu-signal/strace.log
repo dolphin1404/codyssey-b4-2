@@ -1,0 +1,7 @@
+/trace/strace: Process 10 attached
+[pid    10] 1797145393.614646 kill(10, SIGTERM) = 0
+[pid    10] 1797145393.615420 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=10, si_uid=1000} ---
+[pid    10] 1797145393.617980 +++ killed by SIGTERM +++
+1797145393.695174 tgkill(9, 9, SIGTERM) = 0
+1797145393.695299 --- SIGTERM {si_signo=SIGTERM, si_code=SI_TKILL, si_pid=9, si_uid=1000} ---
+1797145393.696416 +++ killed by SIGTERM +++
